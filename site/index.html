@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>音声の実験</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>音声の実験</h1>
+    <p class="note">ブラウザの音の鳴らし方（<code>&lt;audio&gt;</code>・Web Audio）を試すページです。結果はいちばん下の記録に出ます。</p>
+  </header>
+
+  <section id="first-tap">
+    <h2>1. 最初のタップでの起動</h2>
+    <p class="note">ページを開いてから最初のタップで、何が通り、何が拒否されるかを見ます。設定を変えると、そのタップで音が使えるようになってしまうため、<strong>設定してから読み込み直し</strong>、下の枠を最初にタップしてください。</p>
+    <div id="tap-pad" class="pad">ここをタップ<br><span id="tap-count">（まだ0回）</span></div>
+    <details>
+      <summary>設定（変えたら「保存して読み込み直す」）</summary>
+      <fieldset>
+        <legend>動かすイベント</legend>
+        <label><input type="checkbox" name="ev" value="touchstart"> touchstart</label>
+        <label><input type="checkbox" name="ev" value="touchend"> touchend</label>
+        <label><input type="checkbox" name="ev" value="pointerdown"> pointerdown</label>
+        <label><input type="checkbox" name="ev" value="pointerup"> pointerup</label>
+        <label><input type="checkbox" name="ev" value="click"> click</label>
+      </fieldset>
+      <fieldset>
+        <legend>そのイベントでやること</legend>
+        <label><input type="checkbox" name="act" value="resume"> AudioContext を resume()（1秒後に時刻が進んだかも見る）</label>
+        <label><input type="checkbox" name="act" value="play"> 試験音の &lt;audio&gt; を play()</label>
+        <label><input type="checkbox" name="act" value="unlock"> 消音の &lt;audio&gt; を <input type="number" id="unlock-count" min="1" max="64" value="16"> 個まとめて play()</label>
+        <label><input type="checkbox" name="act" value="delayed"> <input type="number" id="delay-ms" min="0" max="30000" step="100" value="1500"> ミリ秒あとに &lt;audio&gt; を play()</label>
+      </fieldset>
+      <label><input type="checkbox" id="ctx-on-load"> ページを開いたときに AudioContext を作っておく</label>
+      <p><button id="save-reload">保存して読み込み直す</button></p>
+    </details>
+  </section>
+
+  <section id="health">
+    <h2>2. Web Audio が動いているか</h2>
+    <p class="note">状態が running なのに時刻が進まないときは、Web Audio が止まっています（端末の再起動で直ることがあります）。</p>
+    <div class="status">
+      <div>状態：<b id="ctx-state">まだ作っていない</b></div>
+      <div>時刻：<b id="ctx-time">-</b></div>
+      <div>判定：<b id="ctx-verdict">-</b></div>
+    </div>
+    <div class="buttons">
+      <button id="ctx-create">作る</button>
+      <button id="ctx-resume">resume()</button>
+      <button id="ctx-suspend">suspend()</button>
+      <button id="ctx-recreate">作り直す</button>
+      <button id="ctx-beep">ピーを鳴らす</button>
+    </div>
+    <div id="session-box" hidden>
+      <label>音の扱い（navigator.audioSession.type）
+        <select id="session-type">
+          <option>auto</option><option>playback</option><option>ambient</option>
+          <option>transient</option><option>transient-solo</option><option>play-and-record</option>
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <section id="compare">
+    <h2>3. &lt;audio&gt; と Web Audio の比べ</h2>
+    <p class="note">同じ音を3通りで鳴らして、音割れや、頭が切れて最後に鳴る（前の音が残る）かを比べます。試験音は、頭に高い「ピッ」、最後に低い「ブッ」が入っています。</p>
+    <fieldset>
+      <legend>鳴らす音</legend>
+      <label><input type="radio" name="src" value="tone" checked> 試験音（ふつうの大きさ）</label>
+      <label><input type="radio" name="src" value="loud"> 試験音（大きめ・音割れの確認用）</label>
+      <label><input type="radio" name="src" value="file"> ファイルを選ぶ <input type="file" id="src-file" accept="audio/*"></label>
+      <label><input type="radio" name="src" value="url"> URL <input type="url" id="src-url" placeholder="https://..."></label>
+      <p class="note">別のサイトの URL は、そのサイトが CORS を許していないと、②③では鳴りません（①は鳴ります）。</p>
+    </fieldset>
+    <fieldset>
+      <legend>鳴らし方</legend>
+      <label>音量 <input type="range" id="volume" min="0" max="1" step="0.05" value="1"> <span id="volume-value">1.00</span></label>
+      <label><input type="checkbox" id="reuse" checked> 同じ &lt;audio&gt; を使い回す（先頭へ戻して鳴らし直す）</label>
+      <label>再生速度 <select id="rate"><option>0.5</option><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option></select></label>
+    </fieldset>
+    <div class="buttons">
+      <button id="play-direct">① &lt;audio&gt; そのまま</button>
+      <button id="play-graph">② &lt;audio&gt; → GainNode</button>
+      <button id="play-buffer">③ AudioBuffer</button>
+      <button id="stop">止める</button>
+    </div>
+    <p class="note">① は音量に el.volume を使います（iOS では効きません）。② は一度 GainNode につないだ &lt;audio&gt; を外せないため、使い回しを切ると毎回新しく作ります。</p>
+  </section>
+
+  <section id="env">
+    <h2>環境</h2>
+    <dl id="env-list"></dl>
+  </section>
+
+  <section id="log-box">
+    <h2>記録</h2>
+    <div class="buttons">
+      <button id="log-copy">コピー</button>
+      <button id="log-clear">消す</button>
+    </div>
+    <div id="log" aria-live="polite"></div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>

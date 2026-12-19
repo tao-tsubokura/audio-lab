@@ -1,0 +1,87 @@
+:root {
+  color-scheme: light dark;
+  --fg: #1d1d1f;
+  --bg: #fafafa;
+  --muted: #6b6b70;
+  --line: #d6d6db;
+  --accent: #0a64d8;
+  --ok: #1a7f37;
+  --err: #c4291c;
+  --warn: #9a6700;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fg: #f2f2f5;
+    --bg: #16161a;
+    --muted: #a0a0a8;
+    --line: #3a3a42;
+    --accent: #5aa2ff;
+    --ok: #4cc46a;
+    --err: #ff6b5e;
+    --warn: #e0b040;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto;
+  max-width: 760px;
+  padding: 16px;
+  font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+}
+h1 { font-size: 1.4rem; margin: 0 0 4px; }
+h2 { font-size: 1.1rem; margin: 0 0 8px; }
+section { border-top: 1px solid var(--line); padding: 16px 0; }
+.note { color: var(--muted); font-size: 0.9rem; margin: 4px 0 8px; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 8px 0; padding: 8px 12px; }
+legend { font-size: 0.9rem; color: var(--muted); }
+label { display: block; margin: 4px 0; }
+input[type="number"] { width: 5em; }
+input[type="url"] { width: 100%; max-width: 420px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+button {
+  font: inherit;
+  padding: 8px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--accent);
+}
+button:active { background: var(--accent); color: var(--bg); }
+.pad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 140px;
+  margin: 8px 0;
+  border: 2px dashed var(--accent);
+  border-radius: 12px;
+  color: var(--accent);
+  font-weight: bold;
+  text-align: center;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.pad span { font-weight: normal; font-size: 0.9rem; }
+.status { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 4px; }
+.verdict-ok { color: var(--ok); }
+.verdict-err { color: var(--err); }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; font-size: 0.85rem; margin: 0; }
+dt { color: var(--muted); }
+dd { margin: 0; word-break: break-all; }
+#log {
+  height: 320px;
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: 12px/1.5 ui-monospace, Menlo, monospace;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+#log .ok { color: var(--ok); }
+#log .err { color: var(--err); }
+#log .warn { color: var(--warn); }
