@@ -72,7 +72,7 @@
       <label><input type="radio" name="src" value="loud"> 試験音（大きめ・音割れの確認用）</label>
       <label><input type="radio" name="src" value="file"> ファイルを選ぶ <input type="file" id="src-file" accept="audio/*"></label>
       <label><input type="radio" name="src" value="url"> URL <input type="url" id="src-url" placeholder="https://..."></label>
-      <p class="note">別のサイトの URL は、そのサイトが CORS を許していないと、②③では鳴りません（①は鳴ります）。</p>
+      <p class="note">別のサイトの URL は、そのサイトがこのページからの読み込み（CORS）を許していないと、②③では鳴りません（①は鳴ります）。鳴らないときは、音声ファイルを端末に保存して「ファイルを選ぶ」から試してください。</p>
     </fieldset>
     <fieldset>
       <legend>鳴らし方</legend>
