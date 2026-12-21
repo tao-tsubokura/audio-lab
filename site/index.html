@@ -77,7 +77,15 @@
     <fieldset>
       <legend>鳴らし方</legend>
       <label>音量 <input type="range" id="volume" min="0" max="1" step="0.05" value="1"> <span id="volume-value">1.00</span></label>
-      <label><input type="checkbox" id="reuse" checked> 同じ &lt;audio&gt; を使い回す（先頭へ戻して鳴らし直す）</label>
+      <label><input type="checkbox" id="reuse" checked> 同じ &lt;audio&gt; を使い回す</label>
+      <label>使い回すときの戻し方
+        <select id="rewind">
+          <option value="seek" selected>先頭へ戻す（currentTime = 0）</option>
+          <option value="seeked">先頭へ戻し、戻り終わる（seeked）のを待つ</option>
+          <option value="src">src を付け直す（読み込み直す）</option>
+          <option value="load">load() で読み込み直す</option>
+        </select>
+      </label>
       <label>再生速度 <select id="rate"><option>0.5</option><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option></select></label>
     </fieldset>
     <div class="buttons">

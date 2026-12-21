@@ -270,13 +270,45 @@ const currentSource = () => {
   return { url: TEST_SOURCES[kind], name: kind === 'tone' ? '試験音' : '試験音（大きめ）' }
 }
 
-const setSource = (el, source) => {
-  if (el.dataset.src === source.url) {
+/** 先頭へ戻し、戻り終わるのを待つ（seeked が来ないときは 1 秒で諦める） */
+const seekToStart = (el, label) =>
+  new Promise((resolve) => {
+    if (el.currentTime === 0) {
+      resolve()
+      return
+    }
+    const startedAt = performance.now()
+    const done = () => {
+      clearTimeout(timer)
+      el.removeEventListener('seeked', done)
+      log(`${label} 戻り終わるまで ${Math.round(performance.now() - startedAt)}ms`)
+      resolve()
+    }
+    const timer = setTimeout(done, 1000)
+    el.addEventListener('seeked', done)
     el.currentTime = 0
+  })
+
+/** 鳴らす音を要素に設定する。同じ音を使い回すときは、選んだ戻し方で先頭から鳴らせるようにする */
+const setSource = async (el, source, label) => {
+  if (el.dataset.src !== source.url) {
+    el.dataset.src = source.url
+    el.src = source.url
     return
   }
-  el.dataset.src = source.url
-  el.src = source.url
+  const rewind = $('#rewind').value
+  log(`${label} 使い回し：${$('#rewind').selectedOptions[0].textContent}`)
+  if (rewind === 'src') {
+    el.removeAttribute('src')
+    el.load()
+    el.src = source.url
+  } else if (rewind === 'load') {
+    el.load()
+  } else if (rewind === 'seeked') {
+    await seekToStart(el, label)
+  } else {
+    el.currentTime = 0
+  }
 }
 
 const stopAll = () => {
@@ -300,7 +332,7 @@ const playDirect = async () => {
     directElement = watchElement(new Audio(), '①')
     directElement.preload = 'auto'
   }
-  setSource(directElement, source)
+  await setSource(directElement, source, '①')
   directElement.volume = volume()
   directElement.playbackRate = rate()
   log(`① ${source.name} を鳴らす（volume=${volume()} rate=${rate()}） ${gesture()}`)
@@ -321,7 +353,7 @@ const playGraph = async () => {
     graphGain = c.createGain()
     node.connect(graphGain).connect(c.destination)
   }
-  setSource(graphElement, source)
+  await setSource(graphElement, source, '②')
   graphElement.volume = 1
   graphElement.playbackRate = rate()
   graphGain.gain.value = volume()
