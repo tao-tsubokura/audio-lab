@@ -417,6 +417,7 @@ $('#play-graph').addEventListener('click', guard(playGraph))
 $('#play-buffer').addEventListener('click', guard(playBuffer))
 $('#stop').addEventListener('click', () => {
   stopAll()
+  if (bgmElement) bgmElement.pause()
   log('止めた')
 })
 $('#volume').addEventListener('input', () => {
@@ -463,6 +464,20 @@ $('#unlock-count').value = settings.unlockCount
 $('#delay-ms').value = settings.delayMs
 $('#ctx-on-load').checked = settings.ctxOnLoad
 
+$('#preset-app').addEventListener('click', () => {
+  localStorage.setItem(
+    SETTINGS_KEY,
+    JSON.stringify({
+      events: ['touchstart', 'pointerdown', 'click'],
+      actions: ['resume', 'unlock', 'bgm'],
+      unlockCount: 16,
+      delayMs: DEFAULT_SETTINGS.delayMs,
+      ctxOnLoad: true,
+    })
+  )
+  location.reload()
+})
+
 $('#save-reload').addEventListener('click', () => {
   const checked = (name) => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map((i) => i.value)
   localStorage.setItem(
@@ -479,6 +494,7 @@ $('#save-reload').addEventListener('click', () => {
 })
 
 let tapElement = null
+let bgmElement = null
 let unlockElements = []
 let tapCount = 0
 
@@ -533,6 +549,14 @@ const onPadEvent = (event) => {
   }
   if (settings.actions.includes('unlock')) {
     void unlockMany(label)
+  }
+  if (settings.actions.includes('bgm') && (!bgmElement || bgmElement.paused)) {
+    if (!bgmElement) {
+      bgmElement = watchElement(new Audio(TEST_SOURCES.tone), '[BGM]')
+      bgmElement.loop = true
+      bgmElement.volume = 0.3
+    }
+    void playElement(bgmElement, `${label} BGM`)
   }
   if (settings.actions.includes('delayed')) {
     setTimeout(() => {

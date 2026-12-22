@@ -31,10 +31,13 @@
         <label><input type="checkbox" name="act" value="resume"> AudioContext を resume()（1秒後に時刻が進んだかも見る）</label>
         <label><input type="checkbox" name="act" value="play"> 試験音の &lt;audio&gt; を play()</label>
         <label><input type="checkbox" name="act" value="unlock"> 消音の &lt;audio&gt; を <input type="number" id="unlock-count" min="1" max="64" value="16"> 個まとめて play()</label>
+        <label><input type="checkbox" name="act" value="bgm"> BGM の代わりに &lt;audio&gt; を繰り返し鳴らし続ける</label>
         <label><input type="checkbox" name="act" value="delayed"> <input type="number" id="delay-ms" min="0" max="30000" step="100" value="1500"> ミリ秒あとに &lt;audio&gt; を play()</label>
       </fieldset>
       <label><input type="checkbox" id="ctx-on-load"> ページを開いたときに AudioContext を作っておく</label>
       <p><button id="save-reload">保存して読み込み直す</button></p>
+      <p><button id="preset-app">アプリと同じにして読み込み直す</button></p>
+      <p class="note">アプリと同じ：ページを開いたときに AudioContext を作り、touchstart・pointerdown・click のたびに resume() と消音の &lt;audio&gt; 16個の play() をし、BGM の代わりの音を流す。読み込み直したら上の枠をタップし、2. の判定を見てから ③ を押す。</p>
     </details>
   </section>
 
